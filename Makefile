@@ -35,9 +35,15 @@ $(BUILD)/kernel.o: $(SRC)/kernel.c
 
 $(BUILD)/vga.o: $(SRC)/vga.c
 	$(CC) -m32 -ffreestanding -c $< -o $@
+
+$(BUILD)/gdt.o: $(SRC)/gdt.c
+	$(CC) -m32 -ffreestanding -c $< -o $@
+
+$(BUILD)/gdts.o: $(SRC)/gdt.s
+	$(NASM) -f elf32 $< -o $@
 	
 # ==== LINK KERNEL BINARIES TOGETHER ===
-$(KERNEL_BIN): $(BUILD)/start.o $(BUILD)/kernel.o $(BUILD)/vga.o $(SRC)/linker.ld
+$(KERNEL_BIN): $(BUILD)/start.o $(BUILD)/kernel.o $(BUILD)/vga.o $(BUILD)/gdt.o $(BUILD)/gdts.o $(SRC)/linker.ld
 	$(LD) -m elf_i386 -T $(SRC)/linker.ld -o $@ $^
 
 # $(KERNEL_BIN): $(KERNEL_ELF)
